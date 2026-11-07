@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Lets the apps run on a newer installed runtime (e.g. .NET 9/10) if .NET 8 is not installed -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,64 @@
+### Materialized View demo - requests
+### Works with VS Code (REST Client), Visual Studio and Rider.
+### Run the requests in order, top to bottom.
+
+@customers = http://localhost:5102
+@orders    = http://localhost:5101
+@payments  = http://localhost:5103
+@reporting = http://localhost:5104
+
+### 1) Create a customer
+# @name createCustomer
+POST {{customers}}/customers
+Content-Type: application/json
+
+{ "name": "Ahmed Hassan" }
+
+###
+@customerId = {{createCustomer.response.body.$.id}}
+
+### 2) Place an order (total 1000)
+# @name createOrder
+POST {{orders}}/orders
+Content-Type: application/json
+
+{ "customerId": "{{customerId}}", "total": 1000 }
+
+###
+@orderId = {{createOrder.response.body.$.id}}
+
+### 3) Partial payment (400)  -> status becomes "Partial"
+POST {{payments}}/payments
+Content-Type: application/json
+
+{ "orderId": "{{orderId}}", "amount": 400 }
+
+### 4) Second payment (600)   -> status becomes "Paid"
+POST {{payments}}/payments
+Content-Type: application/json
+
+{ "orderId": "{{orderId}}", "amount": 600 }
+
+### 5) THE REPORT: one table, no joins, no calls to other services
+GET {{reporting}}/reports/sales
+
+### 6) Raw rows of the materialized view
+GET {{reporting}}/reports/orders
+
+### 7) Rename the customer -> the name is propagated into every denormalized row
+PUT {{customers}}/customers/{{customerId}}/name
+Content-Type: application/json
+
+{ "name": "Ahmed Hassan Ali" }
+
+### 8) Check the report again (give it a second)
+GET {{reporting}}/reports/sales
+
+### 9) Filter by status / date
+GET {{reporting}}/reports/sales?status=Paid
+
+### 10) REBUILD the view from scratch (clears it, sources re-emit their state)
+POST {{reporting}}/admin/rebuild
+
+### 11) Same report after the rebuild
+GET {{reporting}}/reports/sales
